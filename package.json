@@ -1,1 +1,1 @@
-{"name":"loka","private":true,"workspaces":["apps/*"],"scripts":{"dev:web":"npm run dev -w @loka/web","dev:api":"npm run start:dev -w @loka/api"}}
+{"name":"@loka/api","private":true,"scripts":{"start:dev":"nest start --watch","build":"nest build"},"dependencies":{"@nestjs/common":"^10.4.0","@nestjs/core":"^10.4.0","@nestjs/platform-express":"^10.4.0","reflect-metadata":"^0.2.2","rxjs":"^7.8.1"},"devDependencies":{"@nestjs/cli":"^10.4.0","@types/node":"^22.0.0","typescript":"^5.7.0"}}

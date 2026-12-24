@@ -1,0 +1,1 @@
+{"name":"loka","private":true,"workspaces":["apps/*"],"scripts":{"dev:web":"npm run dev -w @loka/web","dev:api":"npm run start:dev -w @loka/api"}}

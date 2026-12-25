@@ -1,1 +1,1 @@
-{"name":"loka","private":true,"workspaces":["apps/*"],"scripts":{"dev:web":"npm run dev -w @loka/web","dev:api":"npm run start:dev -w @loka/api"}}
+{"name":"@loka/web","private":true,"scripts":{"dev":"next dev","build":"next build"},"dependencies":{"next":"^15.2.0","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"typescript":"^5.7.0","@types/react":"^19.0.0","@types/node":"^22.0.0"}}

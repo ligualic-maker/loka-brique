@@ -1,0 +1,14 @@
+'use client';
+import {FormEvent,useState} from 'react';
+type Profile={fullName:string;email:string;role:string};
+export default function AuthPage(){
+ const [mode,setMode]=useState<'login'|'register'>('login');
+ const [name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[role,setRole]=useState('individual');
+ const [token,setToken]=useState(''),[profile,setProfile]=useState<Profile|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function call(path:string,options:RequestInit={}){const r=await fetch('/api/v1/auth/'+path,{credentials:'same-origin',...options});const d=await r.json();if(!r.ok)throw new Error(Array.isArray(d.message)?d.message.join(', '):d.message||'Erreur de connexion');return d;}
+ async function load(t:string){const p=await call('me',{headers:{Authorization:'Bearer '+t}});setProfile(p);}
+ async function submit(e:FormEvent){e.preventDefault();setError('');setBusy(true);try{const d=await call(mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mode==='login'?{email,password}:{fullName:name,email,password,role})});setToken(d.accessToken);await load(d.accessToken);setPassword('');}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function restore(){setError('');try{const d=await call('refresh',{method:'POST'});setToken(d.accessToken);await load(d.accessToken);}catch(e){setError((e as Error).message);}}
+ async function logout(){try{await call('logout',{method:'POST'});}finally{setToken('');setProfile(null);}}
+ return <main><a href="/">LOKA.</a><h1>{profile?'Mon compte':mode==='login'?'Se connecter':'Créer un compte'}</h1>{error&&<p role="alert">{error}</p>}{profile?<><p>Bonjour {profile.fullName}</p><p>{profile.email} · {profile.role}</p><button onClick={logout}>Se déconnecter</button></>:<><form onSubmit={submit}>{mode==='register'&&<><label>Nom complet<input required value={name} onChange={e=>setName(e.target.value)}/></label><label>Profil<select value={role} onChange={e=>setRole(e.target.value)}><option value="individual">Particulier</option><option value="agent">Agent immobilier</option><option value="agency">Agence</option><option value="developer">Promoteur</option></select></label></>}<label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Mot de passe<input type="password" required minLength={mode==='register'?12:1} value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy}>{mode==='login'?'Connexion':'Inscription'}</button></form><button onClick={()=>{setMode(mode==='login'?'register':'login');setError('');}}>{mode==='login'?'Créer un compte':'J’ai déjà un compte'}</button><button onClick={restore}>Retrouver ma session</button></>}</main>;
+}

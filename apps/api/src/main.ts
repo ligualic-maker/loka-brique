@@ -1,4 +1,5 @@
 import { PropertiesModule } from './properties/properties';
+import { PhotosModule } from './photos';
 import 'reflect-metadata';
 import { config } from 'dotenv';
 import { resolve } from 'path';
@@ -9,7 +10,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthModule } from './auth/auth';
 @Controller() class AppController { @Get('health') health() { return {status:'ok',service:'loka-api'}; } }
-@Module({imports:[AuthModule,PropertiesModule,ThrottlerModule.forRoot([{ttl:60000,limit:30}])],controllers:[AppController],providers:[{provide:APP_GUARD,useClass:ThrottlerGuard}]}) class AppModule {}
+@Module({imports:[AuthModule,PropertiesModule,PhotosModule,ThrottlerModule.forRoot([{ttl:60000,limit:30}])],controllers:[AppController],providers:[{provide:APP_GUARD,useClass:ThrottlerGuard}]}) class AppModule {}
 async function bootstrap(){
  if(!process.env.DATABASE_URL || !process.env.JWT_SECRET || process.env.JWT_SECRET.length<32) throw new Error('DATABASE_URL et JWT_SECRET (32 caractères minimum) requis');
  const app=await NestFactory.create(AppModule);

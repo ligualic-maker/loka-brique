@@ -20,7 +20,7 @@ export default function Publish(){
  <label>Chambres<input name="bedrooms" type="number" min="0" max="100"/></label><label>Salles d'eau<input name="bathrooms" type="number" min="0" max="100"/></label><label>Surface en m²<input name="areaM2" type="number" min="0.01" step="0.01"/></label>
  <label>Latitude (facultative)<input name="latitude" type="number" min="-90" max="90" step="any"/></label><label>Longitude (facultative)<input name="longitude" type="number" min="-180" max="180" step="any"/></label>
  <fieldset><legend>Commodités</legend>{Object.entries(labels).map(([k,v])=><label key={k}><input type="checkbox" name="amenities" value={k}/>{v}</label>)}</fieldset>
- <label>Description<textarea name="description" maxLength={5000}/></label><button disabled={busy}>Créer le brouillon</form>
+ <label>Description<textarea name="description" maxLength={5000}/></label><button disabled={busy}>Créer le brouillon</button></form>
  <h2>Mes annonces</h2>{items.map(p=><article key={p.id}><h3>{p.title}</h3><p>{Number(p.priceXof).toLocaleString('fr-CI')} FCFA · {p.commune}</p><p>{p.status}</p>{p.status==='draft'&&<button onClick={()=>submit(p.id)}>Soumettre pour vérification</button>}</article>)}
  </main>;
 }

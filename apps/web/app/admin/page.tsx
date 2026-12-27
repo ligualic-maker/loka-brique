@@ -26,7 +26,7 @@ export default function Admin(){
   </fieldset>
   <label>Motif<input value={reason} onChange={e=>setReason(e.target.value)} maxLength={1000}/></label>
   {items.length===0&&<p>Aucune annonce en attente.</p>}
-  {items.map(p=><article key={p.id}><h2>{p.title}</h2><p>{new Date(p.created_at).toLocaleString('fr-CI')}</p>
+  {items.map(p=><article key={p.id}><h2>{p.title}</h2><p>{new Date(p.created_at).toLocaleString('fr-CI')}</p><p><strong>Propriétaire :</strong> {(p as any).owner_name} · {(p as any).owner_phone} · {(p as any).owner_email}</p><p>{(p as any).property_type} · {(p as any).transaction_type} · {(p as any).commune} {(p as any).neighborhood} {(p as any).landmark}</p><p>{(p as any).price_xof} FCFA · {(p as any).bedrooms} ch · {(p as any).bathrooms} sdb · {(p as any).area_m2} m²</p><p>{(p as any).description}</p><div>{(((p as any).photo_ids)||[]).map((id:string)=><img key={id} src={'/api/v1/photos/'+id} alt="" style={{width:120,height:90,objectFit:'cover',marginRight:8}} />)}</div>
    <button disabled={busy} onClick={()=>review(p.id,'verified')}>Valider et publier</button>
    <button disabled={busy} onClick={()=>review(p.id,'rejected')}>Rejeter</button>
   </article>)}

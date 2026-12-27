@@ -10,6 +10,7 @@ export default function Admin(){
  async function load(t=token){try{setItems(await call('/queue',{headers:{Authorization:'Bearer '+t}}));}catch(e){setError((e as Error).message);}}
  useEffect(()=>{const t=sessionStorage.getItem('loka_access')||'';setToken(t);if(t)load(t);},[]);
  useEffect(()=>{if(token)call('/admin/reports',{headers:{Authorization:'Bearer '+token}}).then(setReports).catch(()=>{})},[token]);
+ async function actReport(id:string,action:string){try{await call('/admin/reports/'+id+'/'+action,{method:'POST',headers:{Authorization:'Bearer '+token}});setReports(reports.filter(r=>r.id!==id));setNotice(action==='remove'?'Annonce retirée.':'Signalement ignoré.')}catch(e:any){setError(e.message)}}
  async function review(id:string,decision:string){setBusy(true);setError('');setNotice('');try{await call('/properties/'+id+'/review',{method:'POST',body:JSON.stringify({decision,...checks,reason})});setNotice(decision==='verified'?'Annonce publiée':'Annonce rejetée');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  if(!token)return <main><a href="/">LOKA</a><h1>Modération</h1><p>Connectez-vous avec le compte admin.</p><a href="/connexion">Se connecter</a></main>;
  return <main>
@@ -30,5 +31,6 @@ export default function Admin(){
    <button disabled={busy} onClick={()=>review(p.id,'rejected')}>Rejeter</button>
   </article>)}
   <h2>Signalements</h2>{reports.length===0&&<p>Aucun signalement.</p>}{reports.map(r=><article key={r.id}><h3>{r.title}</h3><p>{new Date(r.created_at).toLocaleString('fr-CI')}</p><p><strong>{r.reason}</strong></p><p>{r.details}</p></article>)}
+  {reports.map(r=><p key={'actions-'+r.id}><button onClick={()=>actReport(r.id,'dismiss')}>Ignorer le signalement : {r.title}</button> <button onClick={()=>actReport(r.id,'remove')}>Retirer l'annonce : {r.title}</button></p>)}
  </main>;
 }

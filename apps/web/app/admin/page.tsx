@@ -11,7 +11,7 @@ export default function Admin(){
  async function review(id:string,decision:string){setBusy(true);setError('');setNotice('');try{await call('/properties/'+id+'/review',{method:'POST',body:JSON.stringify({decision,...checks,reason})});setNotice(decision==='verified'?'Annonce publiée':'Annonce rejetée');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  if(!token)return <main><a href="/">LOKA</a><h1>Modération</h1><p>Connectez-vous avec le compte admin.</p><a href="/connexion">Se connecter</a></main>;
  return <main>
-  <a href="/">LOKA</a>
+  <a href="/">Dmarcheur</a>
   <h1>Annonces à vérifier</h1>
   {error&&<p role="alert">{error}</p>}
   {notice&&<p role="status">{notice}</p>}

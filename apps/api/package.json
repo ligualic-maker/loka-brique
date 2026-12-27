@@ -1,5 +1,6 @@
 {
   "name": "@loka/api",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "start:dev": "nest start --watch",

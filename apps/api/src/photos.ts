@@ -32,7 +32,7 @@ const root=resolve(process.env.MEDIA_DIR||'media');
  await client.query('COMMIT');return rows;
  }catch(e){await client.query('ROLLBACK');await Promise.all(written.map(k=>rm(resolve(root,k),{force:true})));throw e;}finally{client.release();}
  }
- async image(id:string){const r=await this.query("SELECT ph.storage_key FROM property_photos ph JOIN properties p ON p.id=ph.property_id WHERE ph.id=$1 AND p.status='published'",[id]);if(!r.rowCount)throw new NotFoundException();try{return await readFile(resolve(root,r.rows[0].storage_key));}catch{throw new NotFoundException();}}
+ async image(id:string){const r=await this.query("SELECT ph.storage_key FROM property_photos ph JOIN properties p ON p.id=ph.property_id WHERE ph.id=$1 AND p.status IN ('published','pending_review')",[id]);if(!r.rowCount)throw new NotFoundException();try{return await readFile(resolve(root,r.rows[0].storage_key));}catch{throw new NotFoundException();}}
 }
 @Controller() class PhotoController{
  constructor(private photos:Photos){}

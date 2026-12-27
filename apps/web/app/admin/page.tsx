@@ -5,9 +5,11 @@ export default function Admin(){
  const [token,setToken]=useState(''),[items,setItems]=useState<Item[]>([]),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [checks,setChecks]=useState({identity:false,property:false,photos:false,availability:false});
  const [reason,setReason]=useState('Vérification effectuée');
+ const [reports,setReports]=useState<any[]>([]);
  async function call(path:string,options:RequestInit={}){const r=await fetch('/api/v1/trust'+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(options.headers||{})}});const data=await r.json().catch(()=>null);if(!r.ok)throw new Error(data?.message||'Erreur '+r.status);return data;}
  async function load(t=token){try{setItems(await call('/queue',{headers:{Authorization:'Bearer '+t}}));}catch(e){setError((e as Error).message);}}
  useEffect(()=>{const t=sessionStorage.getItem('loka_access')||'';setToken(t);if(t)load(t);},[]);
+ useEffect(()=>{if(token)call('/admin/reports',{headers:{Authorization:'Bearer '+token}}).then(setReports).catch(()=>{})},[token]);
  async function review(id:string,decision:string){setBusy(true);setError('');setNotice('');try{await call('/properties/'+id+'/review',{method:'POST',body:JSON.stringify({decision,...checks,reason})});setNotice(decision==='verified'?'Annonce publiée':'Annonce rejetée');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
  if(!token)return <main><a href="/">LOKA</a><h1>Modération</h1><p>Connectez-vous avec le compte admin.</p><a href="/connexion">Se connecter</a></main>;
  return <main>
@@ -27,5 +29,6 @@ export default function Admin(){
    <button disabled={busy} onClick={()=>review(p.id,'verified')}>Valider et publier</button>
    <button disabled={busy} onClick={()=>review(p.id,'rejected')}>Rejeter</button>
   </article>)}
+  <h2>Signalements</h2>{reports.length===0&&<p>Aucun signalement.</p>}{reports.map(r=><article key={r.id}><h3>{r.title}</h3><p>{new Date(r.created_at).toLocaleString('fr-CI')}</p><p><strong>{r.reason}</strong></p><p>{r.details}</p></article>)}
  </main>;
 }

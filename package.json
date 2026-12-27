@@ -1,1 +1,13 @@
-{"name":"loka","private":true,"workspaces":["apps/*"],"scripts":{"dev:web":"npm run dev -w @loka/web","dev:api":"npm run start:dev -w @loka/api"}}
+{
+  "name": "loka",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @loka/web",
+    "dev:api": "npm run start:dev -w @loka/api",
+    "check:syntax": "node scripts/check-syntax.cjs",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

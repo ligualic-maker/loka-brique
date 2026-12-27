@@ -11,7 +11,7 @@ export default function PropertyMap({filters}:{filters:string}){
  useEffect(()=>{
   if(!container.current)return;
   let alive=true,timer:ReturnType<typeof setTimeout>,initial:ReturnType<typeof setTimeout>,controller:AbortController|null=null;
-  const map=new maplibregl.Map({container:container.current,style:process.env.NEXT_PUBLIC_MAP_STYLE_URL||'https://tiles.openfreemap.org/styles/liberty',center:[-4.0083,5.35995],zoom:11,minZoom:8,maxZoom:18,attributionControl:true});
+  const map=new maplibregl.Map({container:container.current,style:process.env.NEXT_PUBLIC_MAP_STYLE_URL||'https://tiles.openfreemap.org/styles/liberty',center:[-4.0083,5.35995],zoom:11,minZoom:8,maxZoom:18,attributionControl:{compact:true});
   mapRef.current=map;map.addControl(new maplibregl.NavigationControl(),'top-right');
   function render(data:Item[]){const source=map.getSource('properties') as GeoJSONSource|undefined;if(source)source.setData({type:'FeatureCollection',features:data.map(p=>({type:'Feature',id:p.id,properties:{id:p.id},geometry:{type:'Point',coordinates:[p.longitude,p.latitude]}}))});}
   async function refresh(){

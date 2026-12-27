@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, OnModuleDestroy, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Injectable, Module, NotFoundException, OnModuleDestroy, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { Pool } from 'pg';
@@ -51,8 +51,6 @@ function fields(dto:UpdateDto){const out:{col:string;val:unknown;expr?:string}[]
  async getOwned(id:string,u:Claims){const r=await this.query(`SELECT ${projection} FROM properties WHERE id=$1 AND owner_id=$2`,[id,u.sub]);if(!r.rowCount)throw new NotFoundException();return r.rows[0];}
  async submit(id:string,u:Claims){const r=await this.query(`UPDATE properties SET status='pending_review',submitted_at=now(),updated_at=now() WHERE id=$1 AND owner_id=$2 AND status='draft' RETURNING ${projection}`,[id,u.sub]);if(!r.rowCount)throw new NotFoundException('Brouillon introuvable');return r.rows[0];}
  async archive(id:string,u:Claims){const r=await this.query(`UPDATE properties SET status='archived',updated_at=now() WHERE id=$1 AND owner_id=$2 AND status IN ('draft','pending_review','published','rented','sold') RETURNING id`,[id,u.sub]);if(!r.rowCount)throw new NotFoundException();return {ok:true};}
- async pending(u:Claims){if(u.role!=='admin')throw new ForbiddenException('Admin uniquement');return (await this.query(`SELECT ${projection} FROM properties WHERE status='pending_review' ORDER BY submitted_at ASC LIMIT 100`)).rows;}
-async approve(id:string,u:Claims){if(u.role!=='admin')throw new ForbiddenException('Admin uniquement');const r=await this.query(`UPDATE properties SET status='published',published_at=now(),updated_at=now() WHERE id=$1 AND status='pending_review' RETURNING ${projection}`,[id]);if(!r.rowCount)throw new NotFoundException('Annonce introuvable ou déjà traitée');return r.rows[0];}
  async list(q:ListDto){if(q.minPrice!==undefined&&q.maxPrice!==undefined&&q.minPrice>q.maxPrice)throw new BadRequestException('Budget invalide');const v:unknown[]=[];const where=["status='published'"];for(const [value,clause] of [[q.commune,'lower(commune)=lower(?)'],[q.transactionType,'transaction_type=?'],[q.propertyType,'property_type=?'],[q.minPrice,'price_xof>=?'],[q.maxPrice,'price_xof<=?']] as const){if(value!==undefined){v.push(value);where.push(clause.replace('?',`$${v.length}`));}}v.push((q.page-1)*20);const r=await this.query(`SELECT ${projection} FROM properties WHERE ${where.join(' AND ')} ORDER BY created_at DESC,id DESC LIMIT 20 OFFSET $${v.length}`,v);return {items:r.rows,page:q.page};}
 }
 @Controller('properties') class PropertiesController {
@@ -64,7 +62,5 @@ async approve(id:string,u:Claims){if(u.role!=='admin')throw new ForbiddenExcepti
  @Patch(':id') @UseGuards(AuthGuard) update(@Param('id',ParseUUIDPipe) id:string,@CurrentUser() u:Claims,@Body() d:UpdateDto){return this.s.update(id,u,d);}
  @Post(':id/submit') @UseGuards(AuthGuard) submit(@Param('id',ParseUUIDPipe) id:string,@CurrentUser() u:Claims){return this.s.submit(id,u);}
  @Delete(':id') @UseGuards(AuthGuard) archive(@Param('id',ParseUUIDPipe) id:string,@CurrentUser() u:Claims){return this.s.archive(id,u);}
- @Get('admin/pending') @UseGuards(AuthGuard) pending(@CurrentUser() u:Claims){return this.s.pending(u);}
-@Post(':id/approve') @UseGuards(AuthGuard) approve(@Param('id',ParseUUIDPipe) id:string,@CurrentUser() u:Claims){return this.s.approve(id,u);}
 }
 @Module({imports:[AuthModule],controllers:[PropertiesController],providers:[PropertiesService]}) export class PropertiesModule {}

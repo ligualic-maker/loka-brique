@@ -29,7 +29,7 @@ export default function Report({ id }: { id: string }) {
       });
       if (r.ok) { setMsg('Merci, signalement envoyé. Notre équipe va vérifier.'); setOuvert(false); }
       else if (r.status === 401) setMsg('Session expirée, reconnectez-vous.');
-      else setMsg('Signalement impossible : déjà signalé, ou annonce indisponible.');
+     else { const j = await r.json().catch(() => ({})); setMsg('Refusé : ' + (Array.isArray(j.message) ? j.message.join(', ') : j.message || r.status)); };
     } catch { setMsg('Erreur de connexion, réessayez.'); }
     setBusy(false);
   }

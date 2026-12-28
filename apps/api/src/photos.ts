@@ -11,7 +11,7 @@ import sharp from 'sharp';
 import type {Response} from 'express';
 const root=resolve(process.env.MEDIA_DIR||'media');
 @Injectable() class Photos extends Pool implements OnModuleDestroy {
- constructor(){super({connectionString:process.env.DATABASE_URL});}
+ constructor(){super({connectionString:process.env.DATABASE_URL});this.query('ALTER TABLE property_photos DROP COLUMN IF EXISTS image_data').catch(()=>{});}
  async onModuleDestroy(){await this.end();}
  async list(property:string,user?:string){return (await this.query(`SELECT ph.id,ph.position,ph.width,ph.height FROM property_photos ph JOIN properties p ON p.id=ph.property_id WHERE p.id=$1 AND (p.status='published' OR p.owner_id=$2) ORDER BY ph.position`,[property,user||null])).rows;}
  async upload(property:string,user:string,files:Express.Multer.File[]){

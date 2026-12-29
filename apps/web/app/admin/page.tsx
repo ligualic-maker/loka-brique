@@ -1,4 +1,5 @@
 'use client';
+import Documents from './documents';
 import {useEffect,useState} from 'react';
 type Item={id:string;title:string;created_at:string};
 export default function Admin(){
@@ -27,7 +28,7 @@ export default function Admin(){
   <label>Motif<input value={reason} onChange={e=>setReason(e.target.value)} maxLength={1000}/></label>
   {items.length===0&&<p>Aucune annonce en attente.</p>}
   {items.map(p=><article key={p.id}><h2>{p.title}</h2><p>{new Date(p.created_at).toLocaleString('fr-CI')}</p><p><strong>Propriétaire :</strong> {(p as any).owner_name} · {(p as any).owner_phone} · {(p as any).owner_email}</p><p>{(p as any).property_type} · {(p as any).transaction_type} · {(p as any).commune} {(p as any).neighborhood} {(p as any).landmark}</p><p>{(p as any).price_xof} FCFA · {(p as any).bedrooms} ch · {(p as any).bathrooms} sdb · {(p as any).area_m2} m²</p><p>{(p as any).description}</p><div>{(((p as any).photo_ids)||[]).map((id:string)=><img key={id} src={'/api/v1/photos/'+id} alt="" style={{width:120,height:90,objectFit:'cover',marginRight:8}} />)}</div>
-   <button disabled={busy} onClick={()=>review(p.id,'verified')}>Valider et publier</button>
+   <Documents property={p.id} token={token}/>{!(Number(p.approved_documents)>0)&&<p>Validation bloquée : aucun justificatif approuvé.</p>}<button disabled={busy||!(Number(p.approved_documents)>0)} onClick={()=>review(p.id,'verified')}>Valider et publier</button>
    <button disabled={busy} onClick={()=>review(p.id,'rejected')}>Rejeter</button>
   </article>)}
   <h2>Signalements</h2>{reports.length===0&&<p>Aucun signalement.</p>}{reports.map(r=><article key={r.id}><h3>{r.title}</h3><p>{new Date(r.created_at).toLocaleString('fr-CI')}</p><p><strong>{r.reason}</strong></p><p>{r.details}</p></article>)}

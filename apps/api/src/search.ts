@@ -37,7 +37,7 @@ export function buildFilters(q:SearchFilters){if(q.minPrice!==undefined&&q.maxPr
  if(q.west>=q.east||q.south>=q.north||q.east-q.west>3||q.north-q.south>3)throw new BadRequestException('Zone invalide ou trop étendue');
  const {values,where}=buildFilters(q); const i=values.length+1;
  const r=await this.query(`WITH bounds AS (SELECT ST_MakeEnvelope($${i},$${i+1},$${i+2},$${i+3},4326) AS box)
- SELECT p.id,p.title,p.commune,p.neighborhood,p.price_xof AS "priceXof",p.transaction_type AS "transactionType",p.property_type AS "propertyType",
+ SELECT EXISTS (SELECT 1 FROM listing_verifications lv WHERE lv.property_id=p.id AND lv.status='verified') AS verified,p.id,p.title,p.commune,p.neighborhood,p.price_xof AS "priceXof",p.transaction_type AS "transactionType",p.property_type AS "propertyType",
  ST_X(p.map_location::geometry) AS longitude,ST_Y(p.map_location::geometry) AS latitude
  FROM properties p CROSS JOIN bounds b WHERE ${where.join(' AND ')} AND p.map_location IS NOT NULL
  AND p.map_location && b.box::geography AND ST_Covers(b.box,p.map_location::geometry)
@@ -47,7 +47,7 @@ export function buildFilters(q:SearchFilters){if(q.minPrice!==undefined&&q.maxPr
  async search(q:SearchDto){if(q.minPrice!==undefined&&q.maxPrice!==undefined&&q.minPrice>q.maxPrice)throw new BadRequestException('Budget minimum supérieur au maximum');
  const {values,where}=buildFilters(q);
  const order={recent:'p.created_at DESC,p.id DESC',price_asc:'p.price_xof ASC,p.id ASC',price_desc:'p.price_xof DESC,p.id DESC'}[q.sort];
- const r=await this.query(`SELECT p.id,p.title,p.commune,p.neighborhood,p.transaction_type AS "transactionType",p.property_type AS "propertyType",p.price_xof AS "priceXof",p.bedrooms,p.area_m2 AS "areaM2",p.created_at AS "createdAt",(SELECT id FROM property_photos ph WHERE ph.property_id=p.id ORDER BY ph.position,ph.id LIMIT 1) AS "photoId" FROM properties p WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT 21 OFFSET $${values.length+1}`,[...values,(q.page-1)*20]);
+ const r=await this.query(`SELECT EXISTS (SELECT 1 FROM listing_verifications lv WHERE lv.property_id=p.id AND lv.status='verified') AS verified,p.id,p.title,p.commune,p.neighborhood,p.transaction_type AS "transactionType",p.property_type AS "propertyType",p.price_xof AS "priceXof",p.bedrooms,p.area_m2 AS "areaM2",p.created_at AS "createdAt",(SELECT id FROM property_photos ph WHERE ph.property_id=p.id ORDER BY ph.position,ph.id LIMIT 1) AS "photoId" FROM properties p WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT 21 OFFSET $${values.length+1}`,[...values,(q.page-1)*20]);
  return {items:r.rows.slice(0,20),page:q.page,hasMore:r.rows.length>20};}
 }
 @Controller('search') class SearchController {constructor(private s:SearchService){} @Get('properties') search(@Query() q:SearchDto){return this.s.search(q);} @Get('map') @Header('Cache-Control','no-store') map(@Query() q:MapDto){return this.s.map(q);}}
